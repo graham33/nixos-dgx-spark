@@ -46,15 +46,24 @@ let
       src = kernelSource.mkNvidiaKernelSource pkgs;
       version = "${kernelSource.nvidiaKernelVersion}-nvidia${flavourSuffix}";
       modDirVersion = kernelSource.nvidiaKernelVersion;
-      # buildLinux takes no default patches; these are the ones nixpkgs applies
-      # to its own kernels. The first two point the kernel at NixOS's helper
-      # paths. tools_128bit_types defines __u128 in tools/include: glibc's arm64
+      # buildLinux takes no default patches. The first two are the ones
+      # nixpkgs applies to its own kernels; they point the kernel at NixOS's
+      # helper paths. The third defines __u128 in tools/include: glibc's arm64
       # uapi headers (from linux-headers 7.3) use it, and without it the
-      # resolve_btfids host build fails.
-      kernelPatches = with pkgs.kernelPatches; [
-        bridge_stp_helper
-        request_key_helper
-        tools_128bit_types
+      # resolve_btfids host build fails. nixpkgs dropped its copy of that patch
+      # (as `kernelPatches.tools_128bit_types`) once no nixpkgs kernel needed
+      # it, but NVIDIA's 7.0 tree still lacks the upstream commit.
+      kernelPatches = [
+        pkgs.kernelPatches.bridge_stp_helper
+        pkgs.kernelPatches.request_key_helper
+        rec {
+          name = "tools-add-128-bit-integer-types-for-aarch64";
+          patch = pkgs.fetchpatch {
+            name = name + ".patch";
+            url = "https://github.com/torvalds/linux/commit/10a47fb67340bca274276faf855d7d460afd9a7a.patch";
+            hash = "sha256-w6ZnvodW2kS3bqtZVvVN5qDt1Zc7fJvnywki3MBsER0=";
+          };
+        }
       ];
       extraMeta.branch = lib.versions.majorMinor kernelSource.nvidiaKernelVersion;
 
