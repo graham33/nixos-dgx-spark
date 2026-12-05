@@ -48,8 +48,23 @@ final: prev: {
       # compressed-tensors imports psutil in its offload code, and upstream's
       # setup.py lists it in install_requires, but the nixpkgs derivation
       # doesn't propagate it.
+      #
+      # nixpkgs skips the tests below only when torch lacks CUDA, but with CUDA
+      # torch they still need a GPU, which the build sandbox doesn't have: all
+      # of them fail with "Found no NVIDIA driver on your system".
+      #
+      # test_quantization_enabled_disabled compares two float outputs for exact
+      # equality and fails intermittently on the Spark; nixpkgs already skips it
+      # on Darwin for the same precision reason.
       compressed-tensors = python-prev.compressed-tensors.overridePythonAttrs (oldAttrs: {
         dependencies = (oldAttrs.dependencies or [ ]) ++ [ python-final.psutil ];
+        disabledTests = (oldAttrs.disabledTests or [ ]) ++ [
+          "test_serialization"
+          "test_quantization_enabled_disabled"
+        ];
+        disabledTestPaths = (oldAttrs.disabledTestPaths or [ ]) ++ [
+          "tests/test_compressors/test_compress_decompress_module.py"
+        ];
       });
 
       # MAGMA is in torch's closure purely to provide GPU LAPACK, and nixpkgs
