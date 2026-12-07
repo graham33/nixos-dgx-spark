@@ -33,7 +33,7 @@ jobs:
       # (classic mode: plain 'nix build' dispatches to nixbuild.net) and
       # the cachix/flox caches for substitution, so it can verify fixes
       # with real evals and cheap builds.
-      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nixbuild/nix-quick-install-action@v36
         with:
           nix_conf: |
             extra-system-features = kvm nixos-test
