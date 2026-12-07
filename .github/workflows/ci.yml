@@ -100,7 +100,7 @@ jobs:
         run: |
           echo "PR #$PR built at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nixbuild/nix-quick-install-action@v36
         with:
           nix_conf: |
             extra-system-features = kvm nixos-test
@@ -175,7 +175,7 @@ jobs:
         run: |
           echo "PR #$PR built at $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: nixbuild/nix-quick-install-action@v35
+      - uses: nixbuild/nix-quick-install-action@v36
         with:
           nix_conf: |
             extra-system-features = kvm nixos-test
