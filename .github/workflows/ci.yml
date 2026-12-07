@@ -56,7 +56,7 @@ jobs:
             extra-substituters = https://cache.flox.dev
             extra-trusted-public-keys = flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs=
 
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         with:
           name: graham33
 
@@ -113,7 +113,7 @@ jobs:
 
       # Pull-only: lets the VM test step below substitute inputs (e.g. the
       # dgx-dashboard package) that nixbuild.net has just auto-pushed.
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         with:
           name: graham33
 
@@ -188,7 +188,7 @@ jobs:
 
       # Pull-only: lets the boot VM test substitute the kernel and driver
       # closure that nixbuild.net auto-pushed while building usb-image.
-      - uses: cachix/cachix-action@v17
+      - uses: cachix/cachix-action@v18
         with:
           name: graham33
 
