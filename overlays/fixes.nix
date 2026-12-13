@@ -62,6 +62,23 @@ final: prev: {
         doCheck = false;
       };
 
+      # vllm now depends on flashinfer-jit-cache, which AOT-compiles
+      # flashinfer's whole kernel set once per entry in cudaCapabilities
+      # (roughly 3,200 nvcc jobs each). On the Spark, 12.0 is only in that
+      # list for torch's sake (see flake.nix), and the 12.0 provider is
+      # wasted: its shared modules are built for the 12.x family, which the
+      # 12.1 provider also covers, and its SM120-only extras are pinned to
+      # sm_120a, which cannot run on an sm_121 GPU. So when 12.1 is targeted,
+      # skip the 12.0 provider. ulysses_lowp, a multi-GPU all-to-all module
+      # that flashinfer gates on sm120, then JIT-compiles on first use.
+      flashinfer-jit-cache = python-prev.flashinfer-jit-cache.override {
+        cudaCapabilities =
+          let
+            caps = python-final.torch.cudaCapabilities;
+          in
+          if builtins.elem "12.1" caps then prev.lib.remove "12.0" caps else caps;
+      };
+
       # vllm-flash-attn hard-codes FlashAttention-2's arch list as
       # "8.0+PTX", so on SM12x it ships only sm_80 cubins and compute_80
       # PTX, and every FA2 kernel is JIT-compiled by the driver. A driver can
