@@ -13,6 +13,27 @@ final: prev: {
     # that. Drop this once nixified-ai handles aarch64.
     comfy-aimdo = final.python3Packages.comfy-aimdo;
 
+    # The frontend sdist's setup.py takes its version from
+    # $COMFYUI_FRONTEND_VERSION, falling back to 0.1.0. nixified-ai sets it as
+    # a bare derivation attribute, which buildPythonPackage (now using
+    # structured attrs) no longer exports to the builder, so the wheel says
+    # 0.1.0 and the now-enforced pythonMetadataCheckPhase fails. Export it
+    # ourselves; `env` can't be used, as it may not repeat a derivation
+    # argument. Drop this once nixified-ai moves it into `env`.
+    comfyui-frontend-package = prev.comfyuiPackages.comfyui-frontend-package.overridePythonAttrs (old: {
+      preBuild = (old.preBuild or "") + ''
+        export COMFYUI_FRONTEND_VERSION=${old.version}
+      '';
+    });
+
+    # comfyui itself is a format = "other" application copied into place by
+    # hand, so it has no .dist-info for the now-enforced
+    # pythonMetadataCheckPhase to find. Skip the check, as nixpkgs does for
+    # such packages. Drop this once nixified-ai does the same.
+    comfyui-unwrapped = prev.comfyuiPackages.comfyui-unwrapped.overridePythonAttrs {
+      dontCheckPythonMetadata = true;
+    };
+
     # nixified-ai pins the wrong hash for the aarch64 comfy_angle wheel; this
     # one matches PyPI's published sha256 (28956a7d...). The x86_64 hash is
     # correct. Drop this once nixified-ai fixes it.
