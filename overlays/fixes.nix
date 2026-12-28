@@ -96,7 +96,12 @@ final: prev: {
       # vllm does instead: against its own submodule (cutlass v3.9), with no
       # patches -- #1719 is wrong for v3.9's API. Drop this once nixpkgs
       # does the same, or flash-attn moves to cutlass 4.x.
-      vllm = python-prev.vllm.override {
+      #
+      # vllm's requirements also list six (for Python > 3.11), which it used
+      # to get transitively through python-dateutil. nixpkgs' python-dateutil
+      # no longer depends on six, so pythonRuntimeDepsCheck now fails with
+      # "six not installed". Drop that part once nixpkgs adds six to vllm.
+      vllm = (python-prev.vllm.override {
         vllm-flash-attn = python-prev.vllm.vllm-flash-attn.overrideAttrs (old: {
           patches = [ ];
           postPatch = (old.postPatch or "") + ''
@@ -117,7 +122,9 @@ final: prev: {
             }} csrc/cutlass
           '';
         });
-      };
+      }).overridePythonAttrs (old: {
+        dependencies = old.dependencies ++ [ python-final.six ];
+      });
     })
   ];
 }
